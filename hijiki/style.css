@@ -1,0 +1,522 @@
+/* ===== 共通設定：色・文字・画面サイズ ===== */
+:root {
+  --paper: #f5f1e8;
+  --ink: #42210b;
+  --speech: #f1ddba;
+  --accent: #c69c6d;
+  --page-width: 1140px;
+  --speech-size: 20px;
+  --scene-height: 100vh;
+  --cooking-scale: 2;
+}
+@supports (height: 100svh) {
+  :root { --scene-height: 100svh; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-weight: 400;
+  line-height: 1.8;
+  overflow-x: clip; /* sticky を妨げないよう hidden ではなく clip */
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+/* スクロール区間の高さは HTML の --track-length で調整 */
+.scene-track {
+  position: relative;
+  width: 100%;
+  height: calc(var(--track-length) * var(--scene-height));
+}
+.scene-panel {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: var(--scene-height);
+  min-height: 0;
+  background: var(--paper);
+}
+.section {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 4vh 5%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 2vh;
+}
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 17px;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  /* 見出しの拡大でセクション本文が動かないよう、従来の行ボックス高を維持 */
+  line-height: 41.6px;
+}
+.section-heading > span, .section-heading small {
+  font-size: inherit;
+  position: relative;
+}
+.section-heading > span::after, .section-heading small::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + .1em);
+  height: 4px;
+  background: radial-gradient(circle, var(--accent) 2px, transparent 2px);
+  background-size: 10px 4px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+.speech {
+  min-width: 0;
+  width: 100%;
+  min-height: 190px;
+  padding: 30px 35px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: var(--speech);
+  color: var(--ink);
+  font-size: var(--speech-size);
+  font-weight: 500;
+  line-height: 1.8;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  position: relative;
+  z-index: 2;
+}
+.speech p { margin: 0; white-space: pre-line; }
+.speech-emphasis { font-size: 1.25em; font-weight: 700; line-height: 1.44; }
+.speech-count { font-size: 12px; font-weight: 400; text-align: right; margin-top: 6px; opacity: .6; }
+.intro-guide, .water-guide {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .13em;
+}
+.intro-content, .drying-content, .water-content, .cooking-content, .summary-content {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+/* Lottie は固定サイズの箱の内側に描画 */
+.intro-animation, .cooking-animation, .ending-animation {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro-animation svg, .cooking-animation svg, .ending-animation svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: none;
+}
+.lottie-fallback { width: 100%; height: 100%; object-fit: contain; }
+.lottie-fallback[hidden] { display: none; }
+/* ===== タイトル ===== */
+.hero {
+  min-height: var(--scene-height);
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 64px 7% 100px;
+}
+.hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 7%;
+  width: min(100%, var(--page-width));
+}
+.hero-dish {
+  position: relative;
+  width: 54%;
+  max-width: 610px;
+  aspect-ratio: 400 / 330;
+}
+.hero-dish > svg, .hero-dish .lottie-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.hero-dish::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 85%;
+  left: 50%;
+  width: 63%;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(66, 33, 11, .25);
+  filter: blur(10px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.hero-dish > svg {
+  display: block;
+  transform: scale(1.3) !important;
+  transform-box: view-box;
+  transform-origin: center;
+}
+.hero-title {
+  flex: none;
+  margin: 0;
+}
+.hero-title img {
+  display: block;
+  width: auto;
+  height: clamp(175px, 27.6vw, 396px);
+  max-width: 100%;
+  object-fit: contain;
+  transform: scale(1.3);
+  transform-origin: center;
+}
+.scroll-guide {
+  position: absolute;
+  left: 50%; bottom: 26px;
+  transform: translateX(-50%);
+  text-align: center;
+  text-decoration: none;
+  letter-spacing: .13em;
+  font-size: 13px;
+  font-weight: 400;
+}
+.scroll-guide span { display: block; font-size: 26px; line-height: 1.2; animation: bob 1.7s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(6px); } }
+/* ===== 01 登場 ===== */
+.intro { grid-template-rows: minmax(0, 1fr) auto; }
+.intro-content { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6%; }
+.intro-animation { width: 100%; height: min(55vh, 450px); }
+#intro-speech { opacity: 0; visibility: hidden; transition: opacity .25s ease; }
+/* ===== 02 海 ===== */
+.sea-section { overflow: hidden; }
+.sea-background { position: absolute; inset: 0; overflow: hidden; }
+#sea-image { width: 100%; height: 100%; object-fit: cover; object-position: left top; transform-origin: left top; }
+.sea-heading { position: absolute; top: 5%; right: 5%; z-index: 3; }
+.sea-character { position: absolute; left: 36%; bottom: 18%; width: 10%; max-width: 160px; z-index: 2; opacity: 0; visibility: hidden; }
+.sea-speech { position: absolute; top: 30%; left: 50%; width: 40%; max-width: 500px; z-index: 3; opacity: 0; visibility: hidden; }
+/* ===== 03 乾燥 ===== */
+.drying-heading { justify-content: flex-end; }
+.drying-content {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .65fr) minmax(0, 1fr);
+  gap: 4%;
+}
+/* 高さは画面を基準に決める。親の高さに依存する min(100%, ...) は使わない */
+.drying-stage { position: relative; width: 100%; height: 65vh; transform: translateX(-15%); }
+.drying-character { position: relative; width: 100%; height: 48vh; transform: translateX(calc(-35% - min(100px, 8vw))); }
+.drying-stage img, .drying-character img {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0; visibility: hidden;
+}
+.drying-stage img { bottom: 15%; }
+#drying-stage-1, #drying-character-normal { opacity: 1; visibility: visible; }
+.drying-speech { width: calc(100% + 120px); margin-left: -120px; opacity: 0; visibility: hidden; }
+/* ===== 04 水戻し ===== */
+.water-content { position: relative; grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); gap: 5%; }
+.water-character {
+  position: relative;
+  grid-column: 1; grid-row: 1;
+  justify-self: center;
+  width: 65%; height: 42vh;
+  z-index: 5;
+  padding: 0; border: 0; background: transparent;
+  cursor: grab; touch-action: none; user-select: none;
+}
+.water-character img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.water-character.is-dragging { cursor: grabbing; }
+.water-character:focus-visible { outline: 2px dashed var(--accent); outline-offset: 6px; }
+.water-bowl { position: relative; grid-column: 2; grid-row: 1; width: 100%; height: 55vh; z-index: 1; }
+.water-bowl img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: contain;
+  pointer-events: none; user-select: none;
+  opacity: 0; visibility: hidden;
+}
+#water-stage-1 { opacity: 1; visibility: visible; }
+#water-stage-2, #water-stage-3 { transform: translateY(-41px); }
+.water-speech { grid-column: 1; grid-row: 1; transform: translateY(-25px); opacity: 0; visibility: hidden; }
+.water-guide { font-size: 14px; letter-spacing: .1em; }
+.water-guide.water-guide-instruction { font-size: 22px; font-weight: 700; }
+/* ===== 05 調理 ===== */
+.cooking-heading { justify-content: flex-start; }
+.cooking-content { grid-template-columns: minmax(0, .55fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 3%; }
+.cooking-character { width: 100%; height: 45vh; }
+.cooking-character img, .summary-dish img, .summary-character img { width: 100%; height: 100%; object-fit: contain; }
+.cooking-animation { width: 100%; height: 64vh; justify-self: start; overflow: hidden; transform: translateX(min(35px, 8vw)); }
+/* 表示窓を広げてもSVG自体の寸法を保ち、倍率を変えずに下へ移動する */
+.cooking-animation svg {
+  height: 56vh !important;
+  overflow: visible;
+  transform: translateY(30px) !important;
+}
+/* Lottie の viewBox に含まれる余白ではなく、描画グループ自体を拡大する */
+.cooking-animation svg > g {
+  clip-path: none;
+  transform: translate(.75%, -11%) scale(var(--cooking-scale));
+  transform-box: view-box;
+  transform-origin: center;
+}
+/* ===== 06 まとめ ===== */
+.summary-content { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, .5fr); gap: 3%; }
+.summary-dish { position: relative; width: 100%; height: 55vh; }
+.summary-dish > svg, .summary-dish .lottie-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.summary-dish > svg { display: block; overflow: visible; }
+/* Lottie の余白を補い、従来の nimono.svg と同程度の大きさにする */
+.summary-dish > svg > g {
+  clip-path: none;
+  transform: scale(1.55);
+  transform-box: view-box;
+  transform-origin: center;
+}
+.summary-speech { transform: translateX(50px); }
+.summary-character { width: 100%; height: 40vh; transform: translateX(40px); }
+/* ===== エンディング ===== */
+.ending-section { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ending-animation { width: 55%; height: 65vh; }
+.ending-text { position: absolute; right: 8%; bottom: 8%; margin: 0; font-size: clamp(28px, 4vw, 56px); font-weight: 700; letter-spacing: .15em; opacity: 0; visibility: hidden; }
+/* ===== 小さな画面 ===== */
+@media (max-width: 700px) {
+  :root { --speech-size: 16px; }
+  .section-heading { font-size: 28px; line-height: 31.2px; }
+  .hero { padding: 50px 6% 90px; }
+  .hero-inner { gap: 5%; }
+  .hero-title img { height: clamp(147px, 46vw, 253px); }
+  .hero-dish { width: 60%; }
+  .section { padding: 3vh 5%; gap: 1.5vh; }
+  .speech { min-height: 0; padding: 16px 20px; }
+  .intro-content { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+  .intro-animation { height: 33vh; }
+  .sea-character { left: 15%; bottom: 20%; width: 22%; }
+  .sea-speech { top: 23%; left: 38%; width: 56%; padding: 14px; }
+  .sea-heading { top: 4%; }
+  .drying-content, .water-content, .cooking-content, .summary-content { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+  .drying-stage { height: 34vh; transform: none; }
+  .drying-stage img { bottom: 0; }
+  .drying-character { height: 26vh; transform: translateX(calc(0px - min(100px, 8vw))); }
+  .drying-speech, .water-speech, .cooking-speech, .summary-speech { grid-column: 1 / -1; grid-row: 2; }
+  .drying-speech { width: 100%; margin-left: 0; }
+  .summary-speech { transform: translateX(min(50px, 4vw)); }
+  .summary-character { transform: translateX(min(40px, 4vw)); }
+  .water-content { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .water-character { width: 85%; height: 29vh; }
+  .water-bowl { height: 30vh; }
+  #water-stage-2, #water-stage-3 { transform: translateY(-14px); }
+  .water-guide { font-size: 12px; }
+  .water-guide.water-guide-instruction { font-size: 18px; }
+  .cooking-content { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .cooking-character { grid-column: 1; grid-row: 1; height: 25vh; }
+  .cooking-animation { grid-column: 2; grid-row: 1; width: 90%; height: 39vh; }
+  .cooking-animation svg { height: 34vh !important; }
+  .summary-dish { grid-column: 1; grid-row: 1; height: 30vh; }
+  .summary-character { grid-column: 2; grid-row: 1; height: 25vh; }
+  .ending-animation { width: 85%; height: 55vh; }
+  .ending-text { bottom: 10%; font-size: 32px; }
+}
+@media (min-width: 701px) and (max-width: 820px) {
+  .drying-character {
+    transform: translateX(calc(-35% - min(100px, 8vw) - max(0px, calc(240px - 28.5vw))));
+  }
+  .drying-speech {
+    width: max(calc(100% + 120px), 360px);
+    margin-left: min(-120px, calc(100% - 360px));
+  }
+}
+@supports (container-type: inline-size) and (width: 1cqw) {
+  .water-bowl { container-type: inline-size; }
+  #water-stage-2 { transform: translateY(-6.9cqw); }
+  #water-stage-3 { transform: translateY(-6.82cqw); }
+}
+@media (max-height: 550px) {
+  .section { padding-block: 2vh; gap: 1vh; }
+  .speech { min-height: 0; padding: 10px 15px; font-size: clamp(13px, 3vh, 17px); line-height: 1.5; }
+  .drying-stage { height: 58vh; }
+}
+@media (max-width: 700px) and (max-height: 550px) {
+  .intro-animation, .drying-stage, .drying-character, .water-character, .water-bowl, .cooking-character, .cooking-animation, .summary-dish, .summary-character { height: 23vh; }
+  .cooking-animation { height: 26vh; }
+  .cooking-animation svg { height: 23vh !important; }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-guide span { animation: none; } #intro-speech { transition: none; } }
+
+
+/* =========================
+   参考文献
+========================== */
+
+.references {
+  width: 100%;
+  padding: 60px 10% 50px;
+
+  background-color: var(--paper);
+  color: var(--ink);
+
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+
+/* 見出し */
+
+.references-heading {
+  position: relative;
+
+  width: fit-content;
+  margin: 0 auto 35px;
+  padding-bottom: 12px;
+
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+
+/* 点線のアンダーライン */
+
+.references-heading::after {
+  content: "";
+
+  position: absolute;
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+  height: 4px;
+
+  background-image: radial-gradient(
+    circle,
+    #c69c6d 2px,
+    transparent 2px
+  );
+
+  background-size: 10px 4px;
+  background-repeat: repeat-x;
+}
+
+
+/* 参考文献一覧 */
+
+.references-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1000px;
+
+  margin: 0 auto;
+  padding: 0;
+
+  list-style: none;
+  counter-reset: reference;
+}
+
+
+.references-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--speech);
+}
+
+.references-list li::before {
+  counter-increment: reference;
+  content: counter(reference, decimal-leading-zero);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+
+.references-list p {
+  margin: 0;
+}
+
+
+.references-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.references-list li > p:not(.references-name) {
+  font-size: 14px;
+}
+
+
+/* URL */
+
+.references-list a {
+  color: #956639;
+
+  font-size: 12px;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  overflow-wrap: anywhere;
+}
+
+
+.references-list a:hover {
+  color: var(--ink);
+}
+
+
+/* 最終閲覧日 */
+
+.references-date {
+  max-width: 1000px;
+
+  margin: 30px auto 0;
+  padding-top: 15px;
+
+  border-top: 1px solid #c69c6d;
+
+  text-align: right;
+  font-size: 12px;
+}
+
+
+/* スマートフォン対応 */
+
+@media (max-width: 700px) {
+
+  .references {
+    padding: 40px 6%;
+    font-size: 12px;
+  }
+
+  .references-heading {
+    margin-bottom: 24px;
+  }
+
+  .references-list {
+    grid-template-columns: 1fr;
+  }
+}
